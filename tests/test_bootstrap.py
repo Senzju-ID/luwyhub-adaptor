@@ -5,7 +5,7 @@ def test_package_import():
     """Test that luwyhub_adapter package can be imported."""
     import luwyhub_adapter
 
-    assert luwyhub_adapter.__version__ == "0.1.0"
+    assert luwyhub_adapter.__version__ == "0.2.0"
 
 
 def test_plugin_module_exists():
