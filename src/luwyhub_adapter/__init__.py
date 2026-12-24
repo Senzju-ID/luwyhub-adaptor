@@ -12,10 +12,25 @@ try:
     from hermes_sdk import Plugin, SetupContext, ToolCall
     _HAS_HERMES_SDK = True
 except ImportError:
-    Plugin = object
+    _HAS_HERMES_SDK = False
     SetupContext = Any
     ToolCall = Any
-    _HAS_HERMES_SDK = False
+    
+    # Stub Plugin class for probe time when hermes_sdk not available
+    class Plugin:
+        def __init__(self):
+            self._tools = {}
+            self._setup = None
+        
+        def setup(self, fn):
+            self._setup = fn
+            return fn
+        
+        def tool(self, **kwargs):
+            def decorator(fn):
+                self._tools[fn.__name__] = fn
+                return fn
+            return decorator
 
 from luwyhub_adapter.assertion import IdentityAssertionBuilder
 from luwyhub_adapter.client import CoreClient
@@ -31,7 +46,7 @@ logger = logging.getLogger(__name__)
 _ALLOWED_PROVIDERS = frozenset({"whatsapp", "telegram"})
 _T = TypeVar("_T")
 
-plugin = Plugin() if _HAS_HERMES_SDK else None
+plugin = Plugin()
 
 
 class _AsyncRunner:
@@ -269,19 +284,27 @@ def _mark_message_read_impl(ctx: ToolCall, message_id: str) -> dict[str, Any]:
         return _run_tool_error(exc, "MARK_READ_FAILED")
 
 
-if _HAS_HERMES_SDK:
-    @plugin.setup
-    def setup(ctx: SetupContext):
+@plugin.setup
+def setup(ctx: SetupContext):
         return _setup_impl(ctx)
 
-    @plugin.tool(summary="Send a message to an internal LuwyHub user")
-    def send_message(ctx: ToolCall, recipient_id: str, content: str) -> dict[str, Any]:
+@plugin.tool(summary="Send a message to an internal LuwyHub user")
+def send_message(ctx: ToolCall, recipient_id: str, content: str) -> dict[str, Any]:
         return _send_message_impl(ctx, recipient_id, content)
 
-    @plugin.tool(summary="Get message details by ID")
-    def get_message(ctx: ToolCall, message_id: str) -> dict[str, Any]:
+@plugin.tool(summary="Get message details by ID")
+def get_message(ctx: ToolCall, message_id: str) -> dict[str, Any]:
         return _get_message_impl(ctx, message_id)
 
-    @plugin.tool(summary="Mark a message as read")
-    def mark_message_read(ctx: ToolCall, message_id: str) -> dict[str, Any]:
+@plugin.tool(summary="Mark a message as read")
+def mark_message_read(ctx: ToolCall, message_id: str) -> dict[str, Any]:
         return _mark_message_read_impl(ctx, message_id)
+
+
+def register():
+    """Legacy plugin registration function for Hermes loader compatibility.
+    
+    Returns the Plugin object with all registered tools and setup handler.
+    Supports both modern Plugin SDK (decorator-based) and legacy loaders.
+    """
+    return plugin
