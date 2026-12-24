@@ -39,7 +39,7 @@ from luwyhub_adapter.errors import CoreClientError
 from luwyhub_adapter.identity import IdentityResolutionService
 from luwyhub_adapter.messages import MessageService
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 logger = logging.getLogger(__name__)
 
@@ -299,3 +299,12 @@ def get_message(ctx: ToolCall, message_id: str) -> dict[str, Any]:
 @plugin.tool(summary="Mark a message as read")
 def mark_message_read(ctx: ToolCall, message_id: str) -> dict[str, Any]:
         return _mark_message_read_impl(ctx, message_id)
+
+
+def register():
+    """Legacy plugin registration function for Hermes loader compatibility.
+    
+    Returns the Plugin object with all registered tools and setup handler.
+    Supports both modern Plugin SDK (decorator-based) and legacy loaders.
+    """
+    return plugin

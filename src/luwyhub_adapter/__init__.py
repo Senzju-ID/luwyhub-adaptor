@@ -24,7 +24,7 @@ from luwyhub_adapter.errors import CoreClientError
 from luwyhub_adapter.identity import IdentityResolutionService
 from luwyhub_adapter.messages import MessageService
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 logger = logging.getLogger(__name__)
 

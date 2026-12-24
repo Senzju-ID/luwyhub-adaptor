@@ -1,5 +1,5 @@
 name: luwyhub-adaptor
-version: 0.2.0
+version: 0.3.0
 description: LuwyHub Hermes Plugin - Connect Hermes Agent to LuwyHub Core
 entry_point: luwyhub_adapter:plugin
 provides_tools:
