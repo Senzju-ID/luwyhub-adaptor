@@ -6,16 +6,19 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
-from luwyhub_adapter.assertion import IdentityAssertionBuilder
-from luwyhub_adapter.client import CoreClient
-from luwyhub_adapter.config import CoreConfig
-from luwyhub_adapter.errors import (
+from luwyhub_adaptor.config import CoreConfig
+from luwyhub_adaptor.services import (
+    CoreClient,
+    IdentityAssertionBuilder,
+    IdentityResolutionService,
+    Message,
+    MessageService,
+)
+from luwyhub_adaptor.services.errors import (
     AuthenticationError,
     AuthorizationError,
     NotFoundError,
 )
-from luwyhub_adapter.identity import IdentityResolutionService
-from luwyhub_adapter.messages import Message, MessageService
 
 
 @pytest.fixture
@@ -363,7 +366,7 @@ async def test_send_message_preserves_caller_idempotency_key_and_rejects_sender_
 async def test_send_message_http_errors_and_no_secret_leak(
     message_service, core_client, config, caplog, status_code, exc_name
 ):
-    from luwyhub_adapter import errors
+    from luwyhub_adaptor.services import errors
 
     def handler(request):
         if "/identities/resolve" in str(request.url):
@@ -398,7 +401,7 @@ async def test_send_message_http_errors_and_no_secret_leak(
 async def test_send_message_timeout_and_invalid_response(
     message_service, core_client, config
 ):
-    from luwyhub_adapter.errors import TimeoutError as ClientTimeoutError
+    from luwyhub_adaptor.services.errors import TimeoutError as ClientTimeoutError
 
     def timeout_handler(request):
         if "/identities/resolve" in str(request.url):

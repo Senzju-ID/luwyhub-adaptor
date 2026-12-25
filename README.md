@@ -26,14 +26,18 @@ hermes plugins validate . --require-sdk
 
 ## Project Structure
 
-- `src/luwyhub_adapter/` - Plugin source code
-  - `plugin.py` - Main plugin entry point
-  - `config.py` - Configuration and secrets (Phase 2+)
-  - `client.py` - Core HTTP client (Phase 2+)
-  - `identity.py` - Identity resolution (Phase 3+)
-  - `message.py` - Message operations (Phase 4+)
-  - `errors.py` - Error types (Phase 5+)
-- `tests/` - Unit and integration tests
+- `__init__.py` - Root Hermes plugin entry point (`plugin`, setup/cleanup, 3 tools)
+- `config.py` - Configuration and validation (`CoreConfig`)
+- `services/` - Business logic, HTTP client, Ed25519 assertions, identity resolution, errors
+  - `core_client.py` - Async HTTP client for LuwyHub Core
+  - `assertion_service.py` - Ed25519 signed identity assertion builder
+  - `identity_service.py` - Identity resolution service
+  - `message_service.py` - Message operations service
+  - `errors.py` - Client error hierarchy
+- `tools/` - Tool adapter package
+- `hooks/` - Lifecycle hook package
+- `schemas/` - Schema definitions package
+- `tests/` - Unit and runtime tests
 - `plugin.yaml` - Hermes plugin manifest
 - `pyproject.toml` - Project metadata and dependencies
 

@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
 hermes_sdk = pytest.importorskip("hermes_sdk")
+if getattr(hermes_sdk, "__hermes_test_stub__", False):
+    pytest.skip("real hermes_sdk not installed in this environment", allow_module_level=True)
 from hermes_sdk import SessionOrigin  # noqa: E402
 from hermes_sdk.testing import FakeServices, FakeSession, TestHost  # noqa: E402
 
@@ -329,7 +331,7 @@ def test_hermes_rejects_untrusted_context_and_model_identity_args():
             ),
         )
         with TestHost(mod.plugin, services=s_ok) as host:
-            with pytest.raises(ValueError):
+            with pytest.raises((ValueError, hermes_sdk.tools.ArgumentError)):
                 host.call_tool(
                     "send_message",
                     {"recipient_id": "u2", "content": "hi", "sender_id": "spoofed"},

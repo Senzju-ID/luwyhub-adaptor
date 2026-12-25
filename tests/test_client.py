@@ -2,9 +2,9 @@
 
 import httpx
 import pytest
-from luwyhub_adapter.client import CoreClient
-from luwyhub_adapter.config import CoreConfig
-from luwyhub_adapter.errors import (
+from luwyhub_adaptor.config import CoreConfig
+from luwyhub_adaptor.services import CoreClient
+from luwyhub_adaptor.services.errors import (
     AuthenticationError,
     AuthorizationError,
     InvalidResponseError,

@@ -1,7 +1,6 @@
 name: luwyhub-adaptor
 version: 0.3.0
 description: LuwyHub Hermes Plugin - Connect Hermes Agent to LuwyHub Core
-entry_point: luwyhub_adapter:plugin
 provides_tools:
   - get_message
   - mark_message_read

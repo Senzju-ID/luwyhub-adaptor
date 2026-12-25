@@ -6,7 +6,10 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
-from luwyhub_adapter.assertion import IdentityAssertionBuilder, IdentityAssertionPayload
+from luwyhub_adaptor.services import (
+    IdentityAssertionBuilder,
+    IdentityAssertionPayload,
+)
 
 
 @pytest.fixture

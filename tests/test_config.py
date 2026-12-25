@@ -1,7 +1,7 @@
 """Tests for LuwyHub Adapter configuration."""
 
 import pytest
-from luwyhub_adapter.config import CoreConfig
+from luwyhub_adaptor.config import CoreConfig
 
 
 def test_config_valid():

@@ -6,9 +6,9 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from .client import CoreClient
+from .core_client import CoreClient
 from .errors import CoreClientError
-from .identity import IdentityResolutionService
+from .identity_service import IdentityResolutionService
 
 logger = logging.getLogger(__name__)
 

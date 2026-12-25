@@ -5,20 +5,23 @@ from typing import Any
 
 import httpx
 
-from .config import CoreConfig
+try:
+    from ..config import CoreConfig
+except ImportError:
+    from config import CoreConfig
 from .errors import (
     AuthenticationError,
     AuthorizationError,
     ConflictError,
+    ConnectionError,
     CoreClientError,
     InvalidResponseError,
     NotFoundError,
     RateLimitError,
     ServerError,
+    TimeoutError,
     ValidationError,
 )
-from .errors import ConnectionError as ClientConnectionError
-from .errors import TimeoutError as ClientTimeoutError
 
 logger = logging.getLogger(__name__)
 
@@ -79,10 +82,10 @@ class CoreClient:
             response = await client.request(method, endpoint, headers=headers, **kwargs)
         except httpx.TimeoutException as e:
             logger.warning(f"Request timeout: {endpoint}")
-            raise ClientTimeoutError(str(e)) from e
+            raise TimeoutError(str(e)) from e
         except (httpx.ConnectError, httpx.NetworkError) as e:
             logger.warning(f"Connection error: {endpoint}")
-            raise ClientConnectionError(str(e)) from e
+            raise ConnectionError(str(e)) from e
 
         try:
             body = response.json()

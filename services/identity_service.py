@@ -4,9 +4,12 @@ import logging
 
 from pydantic import BaseModel, Field
 
-from .assertion import IdentityAssertionBuilder
-from .client import CoreClient
-from .config import CoreConfig
+try:
+    from ..config import CoreConfig
+except ImportError:
+    from config import CoreConfig
+from .assertion_service import IdentityAssertionBuilder
+from .core_client import CoreClient
 from .errors import CoreClientError
 
 logger = logging.getLogger(__name__)

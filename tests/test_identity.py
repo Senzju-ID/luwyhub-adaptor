@@ -4,14 +4,14 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
-from luwyhub_adapter.assertion import IdentityAssertionBuilder
-from luwyhub_adapter.client import CoreClient
-from luwyhub_adapter.config import CoreConfig
-from luwyhub_adapter.errors import AuthenticationError
-from luwyhub_adapter.identity import (
+from luwyhub_adaptor.config import CoreConfig
+from luwyhub_adaptor.services import (
+    CoreClient,
+    IdentityAssertionBuilder,
     IdentityResolutionService,
     ResolvedIdentity,
 )
+from luwyhub_adaptor.services.errors import AuthenticationError
 
 
 @pytest.fixture
