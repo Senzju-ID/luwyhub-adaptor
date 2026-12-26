@@ -57,10 +57,12 @@ def test_import_without_hermes_sdk():
     assert hasattr(mod, "_send_message_impl")
     assert hasattr(mod, "_get_message_impl")
     assert hasattr(mod, "_mark_message_read_impl")
+    assert hasattr(mod, "_resolve_identity_impl")
     assert set(mod.plugin._tools.keys()) == {
         "send_message",
         "get_message",
         "mark_message_read",
+        "resolve_identity",
     }
 
     for name in list(sys.modules):

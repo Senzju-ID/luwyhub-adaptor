@@ -9,7 +9,7 @@ def test_package_import():
 
 
 def test_plugin_object_and_declarations():
-    """Root module exposes `plugin` with 3 tools, setup handler, and no legacy register()."""
+    """Root module exposes `plugin` with 4 tools, setup handler, and no legacy register()."""
     import luwyhub_adaptor
 
     assert hasattr(luwyhub_adaptor, "plugin"), "plugin must be accessible from package"
@@ -23,7 +23,7 @@ def test_plugin_object_and_declarations():
 
     tools = plugin_obj._tools
     assert isinstance(tools, dict)
-    expected_tools = {"send_message", "get_message", "mark_message_read"}
+    expected_tools = {"send_message", "get_message", "mark_message_read", "resolve_identity"}
     assert set(tools.keys()) == expected_tools
 
     assert hasattr(plugin_obj, "_setup"), "plugin must have _setup attribute"

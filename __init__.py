@@ -77,6 +77,27 @@ class _RuntimeState:
 _state: _RuntimeState | None = None
 _state_lock = threading.Lock()
 
+def _normalize_private_key(key_str: str) -> str:
+    """Normalize Ed25519 private key PEM string.
+    
+    Handles:
+    - Literal \\n escape sequences → newline characters
+    - Wrapping quotes (single or double) → unwrap if matched
+    - Leading/trailing whitespace → strip
+    
+    Returns normalized PEM string ready for cryptography.load_pem_private_key().
+    """
+    key = str(key_str or "").strip()
+    
+    if not key:
+        return key
+    
+    if len(key) >= 2 and key[0] == key[-1] and key[0] in ("'", '"'):
+        key = key[1:-1]
+    
+    key = key.replace("\\n", "\n").strip()
+    return key
+
 def _derive_idempotency_key(ctx: ToolCall, recipient_id: str, content: str) -> str | None:
     if not getattr(ctx, "task_id", None):
         return None
@@ -125,6 +146,9 @@ def _setup_impl(ctx: SetupContext):
         if not (integration_id and api_token and provider and private_key):
             logger.debug("LuwyHub plugin setup: missing credentials, skipping initialization (probe mode?)")
             return _cleanup_impl
+        
+        private_key = _normalize_private_key(private_key)
+        
         try:
             config = CoreConfig(
                 core_url=core_url,
