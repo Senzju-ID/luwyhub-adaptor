@@ -220,6 +220,19 @@ def _mark_message_read_impl(ctx: ToolCall, message_id: str) -> dict[str, Any]:
     except Exception as exc:
         return _run_tool_error(exc, "MARK_READ_FAILED")
 
+def _resolve_identity_impl(ctx: ToolCall) -> dict[str, Any]:
+    state = _state
+    if state is None:
+        return _error_envelope("PLUGIN_NOT_INITIALIZED", "Plugin is not initialized")
+    try:
+        provider, external_id, display_name = _extract_trusted_identity(ctx)
+        resolved = state.runner.run(state.message_service.identity_service.resolve(
+            provider=provider, external_id=external_id, display_name=display_name,
+        ))
+        return {"success": True, "data": resolved.model_dump(mode="json"), "error": None}
+    except Exception as exc:
+        return _run_tool_error(exc, "RESOLVE_FAILED")
+
 @plugin.setup
 def setup(ctx: SetupContext):
     return _setup_impl(ctx)
@@ -235,3 +248,8 @@ def get_message(ctx: ToolCall, message_id: str) -> dict[str, Any]:
 @plugin.tool(summary="Mark a message as read")
 def mark_message_read(ctx: ToolCall, message_id: str) -> dict[str, Any]:
     return _mark_message_read_impl(ctx, message_id)
+
+@plugin.tool(summary="Resolve WhatsApp or Telegram identity without sending a message")
+def resolve_identity(ctx: ToolCall) -> dict[str, Any]:
+    return _resolve_identity_impl(ctx)
+

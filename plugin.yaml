@@ -4,6 +4,7 @@ description: LuwyHub Hermes Plugin - Connect Hermes Agent to LuwyHub Core
 provides_tools:
   - get_message
   - mark_message_read
+  - resolve_identity
   - send_message
 requires_env:
   - LUWYHUB_CORE_URL
@@ -11,3 +12,4 @@ requires_env:
   - LUWYHUB_API_TOKEN
   - LUWYHUB_PROVIDER
   - LUWYHUB_ED25519_PRIVATE_KEY
+

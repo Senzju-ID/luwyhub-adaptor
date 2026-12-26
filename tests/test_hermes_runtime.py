@@ -220,7 +220,7 @@ def test_hermes_tools_registered_and_flow_via_mock_http():
         )
         with TestHost(mod.plugin, services=services) as host:
             tool_names = sorted(t.name for t in mod.plugin.tools)
-            assert tool_names == ["get_message", "mark_message_read", "send_message"]
+            assert tool_names == ["get_message", "mark_message_read", "resolve_identity", "send_message"]
 
             res1 = host.call_tool(
                 "send_message",
@@ -338,4 +338,128 @@ def test_hermes_rejects_untrusted_context_and_model_identity_args():
                 )
     finally:
         server.shutdown()
+
+
+def test_resolve_identity_success():
+    """Test resolve_identity returns user_id from trusted context."""
+    mod = _load_plugin_module()
+    priv_pem, pub_pem = _generate_keypair()
+    server, state = _start_mock_core(pub_pem, "int-rt", "tok-rt")
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        wa_origin = SessionOrigin(
+            platform="whatsapp",
+            chat_id="c1",
+            chat_type="dm",
+            user_id="+628111",
+            user_name="Alice",
+        )
+        services = FakeServices(
+            secrets=_secrets(url, priv_pem),
+            session=FakeSession(session_id="sess-resolve", origin=wa_origin),
+        )
+        with TestHost(mod.plugin, services=services) as host:
+            res = host.call_tool("resolve_identity", {})
+            assert res["success"] is True
+            assert res["data"]["user_id"] == "usr-whatsapp-+628111"
+            assert res["data"]["is_new"] is False
+            assert res["error"] is None
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_resolve_identity_telegram():
+    """Test resolve_identity with Telegram provider."""
+    mod = _load_plugin_module()
+    priv_pem, pub_pem = _generate_keypair()
+    server, state = _start_mock_core(pub_pem, "int-rt", "tok-rt")
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        tg_origin = SessionOrigin(
+            platform="telegram",
+            chat_id="c2",
+            chat_type="dm",
+            user_id="987654321",
+            user_name="Bob",
+        )
+        services = FakeServices(
+            secrets=_secrets(url, priv_pem),
+            session=FakeSession(session_id="sess-resolve-tg", origin=tg_origin),
+        )
+        with TestHost(mod.plugin, services=services) as host:
+            res = host.call_tool("resolve_identity", {})
+            assert res["success"] is True
+            assert res["data"]["user_id"] == "usr-telegram-987654321"
+            assert res["data"]["is_new"] is False
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_resolve_identity_untrusted_context():
+    """Test resolve_identity rejects untrusted context."""
+    mod = _load_plugin_module()
+    priv_pem, pub_pem = _generate_keypair()
+    server, _ = _start_mock_core(pub_pem, "int-rt", "tok-rt")
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        services = FakeServices(
+            secrets=_secrets(url, priv_pem),
+            session=FakeSession(session_id="sess-no-origin", origin=None),
+        )
+        with TestHost(mod.plugin, services=services) as host:
+            res = host.call_tool("resolve_identity", {})
+            assert res["success"] is False
+            assert res["error"]["code"] == "UNTRUSTED_CONTEXT"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_resolve_identity_unsupported_provider():
+    """Test resolve_identity rejects unsupported provider."""
+    mod = _load_plugin_module()
+    priv_pem, pub_pem = _generate_keypair()
+    server, _ = _start_mock_core(pub_pem, "int-rt", "tok-rt")
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        services = FakeServices(
+            secrets=_secrets(url, priv_pem),
+            session=FakeSession(
+                session_id="sess-discord",
+                origin=SessionOrigin(platform="discord", chat_id="c", user_id="1"),
+            ),
+        )
+        with TestHost(mod.plugin, services=services) as host:
+            res = host.call_tool("resolve_identity", {})
+            assert res["success"] is False
+            assert res["error"]["code"] == "UNTRUSTED_CONTEXT"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_resolve_identity_missing_user_id():
+    """Test resolve_identity with empty user_id in context."""
+    mod = _load_plugin_module()
+    priv_pem, pub_pem = _generate_keypair()
+    server, _ = _start_mock_core(pub_pem, "int-rt", "tok-rt")
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        services = FakeServices(
+            secrets=_secrets(url, priv_pem),
+            session=FakeSession(
+                session_id="sess-empty",
+                origin=SessionOrigin(platform="whatsapp", chat_id="c", user_id=""),
+            ),
+        )
+        with TestHost(mod.plugin, services=services) as host:
+            res = host.call_tool("resolve_identity", {})
+            assert res["success"] is False
+            assert res["error"]["code"] == "UNTRUSTED_CONTEXT"
+    finally:
+        server.shutdown()
+        server.server_close()
+
         server.server_close()
